@@ -15725,10 +15725,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qr@npm:~0":
-  version: 0.7.2
-  resolution: "qr@npm:0.7.2"
-  checksum: 10/785416560b3e869ad8944754daebefdfe857872c0bf0e484d5794c36a588454ecaddc9c90554aff6cf11b4e301eea9d9f60a87bd353ae3a365b8d2599d4ef559
+"qr@npm:0.5.5":
+  version: 0.5.5
+  resolution: "qr@npm:0.5.5"
+  checksum: 10/6eb9566aa40f4d907b3fb0f8f42b4dc9799bfe677198ebd6528855ae1df0e879e06063903d207fe17d6ee7a6d942dcfe285201036f6a2709759b8cd454ab552f
   languageName: node
   linkType: hard
 
