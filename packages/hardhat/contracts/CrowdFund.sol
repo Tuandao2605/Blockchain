@@ -9,25 +9,33 @@ contract CrowdFund {
     /// Errors //////
     /////////////////
 
-    // Errors go here...
+    error NotOpenToWithdraw();
+    error WithdrawTransferFailed(address to, uint256 amount);
+    error TooEarly(uint256 deadline, uint256 currentTimestamp);
+    error AlreadyCompleted();
 
     //////////////////////
     /// State Variables //
     //////////////////////
 
     FundingRecipient public fundingRecipient;
+    mapping(address => uint256) public balances;
+    bool public openToWithdraw;
+    uint256 public constant threshold = 1 ether;
+    uint256 public deadline = block.timestamp + 72 hours;
 
     ////////////////
     /// Events /////
     ////////////////
 
-    // Events go here...
+    event Contribution(address indexed, uint256);
 
     ///////////////////
     /// Modifiers /////
     ///////////////////
 
     modifier notCompleted() {
+        if (fundingRecipient.completed()) revert AlreadyCompleted();
         _;
     }
 
@@ -44,19 +52,29 @@ contract CrowdFund {
     ///////////////////
 
     function contribute() public payable {
-        
+        balances[msg.sender] += msg.value;
+        emit Contribution(msg.sender, msg.value);
     }
 
-    function withdraw() public {
-        
+    function withdraw() public notCompleted {
+        if (!openToWithdraw) revert NotOpenToWithdraw();
+        uint256 amount = balances[msg.sender];
+        balances[msg.sender] = 0;
+        (bool success, ) = payable(msg.sender).call{value: amount}("");
+        if (!success) revert WithdrawTransferFailed(msg.sender, amount);
     }
 
-    function execute() public {
-        
+    function execute() public notCompleted {
+        if (block.timestamp < deadline) revert TooEarly(deadline, block.timestamp);
+        if (address(this).balance >= threshold) {
+            fundingRecipient.complete{value: address(this).balance}();
+        } else {
+            openToWithdraw = true;
+        }
     }
 
     receive() external payable {
-        
+        contribute();
     }
 
     ////////////////////////
@@ -64,6 +82,6 @@ contract CrowdFund {
     ////////////////////////
 
     function timeLeft() public view returns (uint256) {
-        return 0;
+        return deadline > block.timestamp ? deadline - block.timestamp : 0;
     }
 }
